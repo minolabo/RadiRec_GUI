@@ -2,62 +2,68 @@
 
 <img src="gui_image.png" width="50%">
 
-radikoの番組を録音するクロスプラットフォーム(Windows/Mac/Linux)対応のGUIツールです。
-[rec_radiko_ts.sh](https://github.com/uru2/rec_radiko_ts) (作: uru氏) のロジックがベースです。
-radiko側のアップデートにより使えなくなる可能性があります。
+A cross-platform (Windows/Mac/Linux) GUI tool for recording programs from radiko.
+Based on the logic of [rec_radiko_ts.sh](https://github.com/uru2/rec_radiko_ts) (by uru).
+It may stop working due to updates on the radiko side.
 
-radikoタイムフリー、タイムフリー30、エリアフリーに対応しており、30分番組がおおよそ15秒程度で保存できます。
-radikoのサービスに干渉するので予約録音や自動保存などの機能はついていません、つける予定もありません。
+It supports radiko TimeFree, TimeFree 30, and AreaFree, and can save a 30-minute program in roughly 15 seconds.
+In URL mode it reads the program guide to record the full program length automatically, and can embed chapter metadata (one chapter per program) in the recorded m4a file.
+Since it interferes with the radiko service, it does not include features like scheduled recording or automatic saving, and none are planned.
 
-自分が昔使っていたradikopadという録音ツールに近しいものになっています。
+It is close to a recording tool called radikopad that I used to use.
 
-録音したファイルは放送局ごとのフォルダに振り分けて保存されます。
+Recorded files are sorted into folders per broadcast station.
 
-## 必要要件
-*   Python 3.x (Windows環境下で.exeを使う場合は不要)
-*   ffmpeg 3.x (要AAC,HLSサポート)
+## Requirements
+*   Python 3.x (not needed if using the .exe on Windows)
+*   ffmpeg 3.x (must support AAC and HLS)
 
-## 使い方
+## Usage
 
-### Windows (.exeを使用する場合)
-Python環境がなくても動作します。
-1. [Releases](https://github.com/minolabo/RadiRec_GUI/releases) から `RadiRec_GUI.exe` をダウンロードして解凍します。
-2. `RadiRec_GUI.exe` を実行してください。
-   *   ※ `ffmpeg.exe` を同一フォルダに置くか、システム環境変数(PATH)を通してください。ない場合は下記手順に従ってダウンロードしてください。
+### Windows (when using the .exe)
+Works without a Python environment.
+1. Download and extract `RadiRec_GUI.exe` from [Releases](https://github.com/minolabo/RadiRec_GUI/releases).
+2. Run `RadiRec_GUI.exe`.
+    *   Note: Place `ffmpeg.exe` in the same folder, or add it to the system PATH. If you don't have it, download it following the steps below.
 
-### Windows / Mac / Linux (Python環境がある場合)
-ソースコードから直接実行します。
-1. **ffmpegの準備**:
-   *   [ffmpeg公式](https://ffmpeg.org/download.html) からダウンロードし、解凍した `ffmpeg.exe` をスクリプトと同じフォルダに置くか、PATHを通してください。
-   *   Mac: `brew install ffmpeg`
-   *   Linux: `sudo apt install ffmpeg`
-2. **実行**:
-   ```bash
-   python RadiRec_GUI.py
-   # または
-   python3 RadiRec_GUI.py
-   ```
+### Windows / Mac / Linux (when a Python environment is available)
+Run directly from the source code.
+1. **Prepare ffmpeg**:
+    *   Download from the [ffmpeg official site](https://ffmpeg.org/download.html), place the extracted `ffmpeg.exe` in the same folder as the script, or add it to PATH.
+    *   Mac: `brew install ffmpeg`
+    *   Linux: `sudo apt install ffmpeg`
+2. **Run**:
+    ```bash
+    python RadiRec_GUI.py
+    # or
+    python3 RadiRec_GUI.py
+    ```
 
-## 機能説明
+## Feature Description
 
-### モード
-*   **URLから録音**: 番組ページのURL（例: `https://radiko.jp/#!/ts/JORF/20260208000000`）を貼り付けて録音します。
-    *   **時間指定機能**: 「時間指定を行う」を有効にすると、番組開始から「X分後」から「Y分間」だけを切り出して録音できます。
-*   **日時指定録音**: 放送局と開始日時、録音時間（分）を手動で指定して録音します。
+### Modes
+*   **Record from URL**: Paste the program page URL (e.g., `https://radiko.jp/#!/ts/JORF/20260208000000`) to record.
+    *   The full program length is taken from the program guide when available (falls back to 1 hour).
+    *   **Time offset feature**: Enabling "Enable time offset" lets you cut out and record only "Y minutes" starting "X minutes" after the program start.
+*   **Record by Date/Time**: Manually specify the station, start date/time, and recording duration (minutes) to record.
 
-### 設定・オプション
-*   **プレミアムログイン**: エリア外やタイムフリーなどradikoプレミアム会員機能を利用する場合に入力します。
-*   **ファイル名規則**: 保存するファイル名のフォーマットを指定できます。
-    *   `{DATE}`: 録音開始日の日付 (YYYYMMDD)
-    *   `{TIME}`: 録音開始時の時間 (HHMM)
-    *   `{TITLE}`: 番組タイトル
-    *   `{STATION}`: 放送局ID
-    *   ※URL録音で時間指定を行った場合、`{DATE}` と `{TIME}` は**オフセット後の実際の録音開始時刻**が反映されます。
+### Settings & Options
+*   **Premium login**: Enter credentials when using radiko premium member features such as out-of-area listening or TimeFree.
+*   **Filename pattern**: Specify the format of the saved filename.
+    *   `{DATE}`: Date of the recording start (YYYYMMDD)
+    *   `{TIME}`: Time of the recording start (HHMM)
+    *   `{TITLE}`: Program title
+    *   `{STATION}`: Station ID
+    *   Note: When a time offset is used in URL recording, `{DATE}` and `{TIME}` reflect the **actual recording start time after the offset**.
+*   **Chapters & cover art**: Recorded m4a files get chapter metadata from Radiko's public content API — the full intra-program event timeline (segments, guests, songs) when available, falling back to one chapter per program from the guide. The program's cover art (square image, landscape as fallback) is embedded as attached artwork when available. Both are optional checkboxes ("Embed chapter metadata" / "Embed cover art"). With "Split recording into separate files per program" enabled, the recording is split at **program boundaries** into one m4a file per program, named with the same filename pattern. Titles come from the API and are in Japanese.
 
-## 作者
+### Languages
+The GUI labels can be switched live via the "Language" dropdown (English / 日本語 — the original Japanese strings are preserved). Log messages and code comments remain in Japanese (the original language of the codebase). Adding another language only requires adding one dictionary entry to `LANGUAGES` in `RadiRec_GUI.py`.
+
+## Author
  minolabo
 
-## ライセンス
+## License
 MIT License
 
 Copyright (c) 2026 minolabo
